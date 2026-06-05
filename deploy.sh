@@ -8,15 +8,16 @@ RG="rg-a19-agent"
 OPENAI_ENDPOINT=$(terraform output -raw openai_endpoint)
 DEPLOYMENT="gpt-4o"
 
-echo "==> Getting Azure OpenAI token..."
-TOKEN=$(az account get-access-token \
-    --resource https://cognitiveservices.azure.com \
-    --query accessToken -o tsv)
+echo "==> Getting Azure OpenAI API key..."
+OPENAI_KEY=$(az cognitiveservices account keys list \
+    --resource-group "$RG" \
+    --name "openai-a19-ivansto" \
+    --query key1 -o tsv)
 
 echo "==> Creating AI Foundry Agent..."
 AGENT_RESPONSE=$(curl -s -X POST \
     "${OPENAI_ENDPOINT}openai/assistants?api-version=2024-05-01-preview" \
-    -H "Authorization: Bearer $TOKEN" \
+    -H "api-key: $OPENAI_KEY" \
     -H "Content-Type: application/json" \
     -H "OpenAI-Beta: assistants=v2" \
     -d "{

@@ -1,3 +1,12 @@
+output "vm_public_ip" {
+  description = "Public IP of the VM — SSH with your private key"
+  value       = azurerm_public_ip.vm.ip_address
+}
+
+output "ssh_command" {
+  value = "ssh -i <path-to-private-key> ivansto@${azurerm_public_ip.vm.ip_address}"
+}
+
 output "openai_endpoint" {
   value = azurerm_cognitive_account.openai.endpoint
 }

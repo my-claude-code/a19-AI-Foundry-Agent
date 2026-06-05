@@ -25,7 +25,7 @@ output "ACTION_REQUIRED" {
            -H "Content-Type: application/json" \
            -d '{"message": "create a new user on the server"}'
 
-    CLEANUP — after terraform destroy, purge the soft-deleted dedicated Key Vault:
-      az keyvault purge --name kv-foundry-a19-ivansto
+    CLEANUP — AI Foundry adds entries to vault-test-subscription.
+    After terraform destroy you can remove them from the portal if needed.
   EOT
 }

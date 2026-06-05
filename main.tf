@@ -18,10 +18,23 @@ data "azurerm_resource_group" "vm_rg" {
   name = "my-vm-rg"
 }
 
-# ── Existing Key Vault (used by AI Foundry Hub) ───────────────────────────────
-data "azurerm_key_vault" "kv" {
-  name                = "vault-test-subscription"
-  resource_group_name = "Vault_RG"
+# ── Dedicated Key Vault for AI Foundry (destroyed with the resource group) ───
+resource "azurerm_key_vault" "foundry" {
+  name                     = "kv-foundry-a19-ivansto"
+  location                 = azurerm_resource_group.rg.location
+  resource_group_name      = azurerm_resource_group.rg.name
+  tenant_id                = data.azurerm_client_config.current.tenant_id
+  sku_name                 = "standard"
+  purge_protection_enabled = false
+
+  access_policy {
+    tenant_id = data.azurerm_client_config.current.tenant_id
+    object_id = data.azurerm_client_config.current.object_id
+
+    key_permissions         = ["Get", "List", "Create", "Delete", "Purge"]
+    secret_permissions      = ["Get", "List", "Set", "Delete", "Purge"]
+    certificate_permissions = ["Get", "List", "Create", "Delete", "Purge"]
+  }
 }
 
 # ── Resource Group ────────────────────────────────────────────────────────────
@@ -71,7 +84,7 @@ resource "azurerm_ai_foundry" "hub" {
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
   storage_account_id  = azurerm_storage_account.foundry.id
-  key_vault_id        = data.azurerm_key_vault.kv.id
+  key_vault_id        = azurerm_key_vault.foundry.id
 
   identity {
     type = "SystemAssigned"

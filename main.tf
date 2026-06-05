@@ -18,6 +18,12 @@ data "azurerm_resource_group" "vm_rg" {
   name = "my-vm-rg"
 }
 
+# ── Existing Key Vault (used by AI Foundry Hub) ───────────────────────────────
+data "azurerm_key_vault" "kv" {
+  name                = "vault-test-subscription"
+  resource_group_name = "Vault_RG"
+}
+
 # ── Resource Group ────────────────────────────────────────────────────────────
 resource "azurerm_resource_group" "rg" {
   name     = "rg-a19-agent"
@@ -65,6 +71,7 @@ resource "azurerm_ai_foundry" "hub" {
   location            = azurerm_resource_group.rg.location
   resource_group_name = azurerm_resource_group.rg.name
   storage_account_id  = azurerm_storage_account.foundry.id
+  key_vault_id        = data.azurerm_key_vault.kv.id
 
   identity {
     type = "SystemAssigned"

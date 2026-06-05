@@ -43,6 +43,7 @@ AGENT_RESPONSE=$(curl -s -X POST \
         }]
     }")
 
+echo "Agent API response: $AGENT_RESPONSE"
 AGENT_ID=$(echo "$AGENT_RESPONSE" | python3 -c "import sys,json; print(json.load(sys.stdin)['id'])")
 echo "Agent created: $AGENT_ID"
 
